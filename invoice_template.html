@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Счёт № {{ invoice_number }}</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 2cm;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #2c3e50;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        .company-name {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2980b9;
+        }
+        .invoice-title {
+            text-align: right;
+            font-size: 28px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        .invoice-meta {
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+        .info-block {
+            margin-bottom: 25px;
+        }
+        .info-block h3 {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #95a5a6;
+            margin: 0 0 8px 0;
+        }
+        .info-block p {
+            margin: 0;
+        }
+        .two-cols {
+            display: flex;
+            gap: 40px;
+            margin-bottom: 30px;
+        }
+        .two-cols > div {
+            flex: 1;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        thead {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+        }
+        th {
+            padding: 14px 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        th:last-child, td:last-child {
+            text-align: right;
+        }
+        th:nth-child(3), td:nth-child(3),
+        th:nth-child(4), td:nth-child(4) {
+            text-align: right;
+        }
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        tbody tr:hover {
+            background-color: #e8f4fc;
+        }
+        .total-row {
+            font-weight: 700;
+            font-size: 16px;
+            background: #ecf0f1 !important;
+            border-top: 2px solid #3498db;
+        }
+        .total-row td {
+            padding: 16px 12px;
+        }
+        .footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #bdc3c7;
+            font-size: 11px;
+            color: #95a5a6;
+            text-align: center;
+        }
+        .date {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div>
+            <div class="company-name">{{ company_name }}</div>
+            <div class="invoice-meta">{{ company_address }}</div>
+            <div class="invoice-meta">{{ company_phone }}</div>
+        </div>
+        <div>
+            <div class="invoice-title">Счёт № {{ invoice_number }}</div>
+            <div class="invoice-meta">Дата: <span class="date">{{ invoice_date }}</span></div>
+        </div>
+    </div>
+
+    <div class="two-cols">
+        <div class="info-block">
+            <h3>Плательщик</h3>
+            <p><strong>{{ client_name }}</strong></p>
+            <p>{{ client_address }}</p>
+            <p>{{ client_email }}</p>
+        </div>
+        <div class="info-block">
+            <h3>Получатель</h3>
+            <p><strong>{{ company_name }}</strong></p>
+            <p>{{ company_address }}</p>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>№</th>
+                <th>Наименование</th>
+                <th>Цена</th>
+                <th>Кол-во</th>
+                <th>Сумма</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in products %}
+            <tr>
+                <td>{{ item.product_id }}</td>
+                <td>{{ item.product_name }}</td>
+                <td>{{ "%.2f"|format(item.price) }} ₽</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ "%.2f"|format(item.price * item.quantity) }} ₽</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr class="total-row">
+                <td colspan="4">Итого:</td>
+                <td>{{ "%.2f"|format(total) }} ₽</td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div class="footer">
+        {{ company_name }} | Счёт действителен в течение 5 банковских дней | {{ invoice_date }}
+    </div>
+</body>
+</html>
